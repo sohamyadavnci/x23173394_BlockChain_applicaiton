@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>PayApp 12.07</title>
+    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/web3/1.2.7-rc.0/web3.min.js"></script>
+    <style>
+      body {
+        background-image: url(/images/wallet.jpg);
+        background-size: cover;
+        background-repeat: no-repeat;
+        }
+        .card {
+            border-radius: 2px;
+            box-shadow: 5px 10px 18px #888888;
+            margin-top: 150px;
+        }
+        #writeArea button {
+            float: right;
+        }
+    </style>
+</head>
+<body>
+  
+  <%- include partials/header.ejs %>
+
+  <div class="container">
+    <div class="card">
+        <h5 class="card-header" style="background-color: rgb(206, 232, 255); text-align: center;"><b>Application Wallet</b></h5>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <div id="readArea">
+                        <!-- READING FROM CONTRACT -->
+                        <p id="contractArea">Status: Not connected to Contract</p>
+                        <p id="contractAccount">Contract Account: Not Connected to Contract</p>
+                        <p id="balanceArea">Balance: Not Connected to Contract</p>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div id="writeArea">
+                        <!-- WRITING TO CONTRACT -->
+                        <div class="form-group">
+                            <label for="depositInput" style="margin-left: 2px;">Enter amount to be added:</label>
+                            <input type="number" class="form-control" id="depositInput" placeholder="Enter Amount">
+                        </div>
+                        <button class="btn btn-info" onclick="connectContract()">Add Ether to Wallet</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+    
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.0/umd/popper.min.js"></script>
+  <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+
+    
+
+    <script> // the below script code is convention in web3 in forming the communication with Web
+
+        let account;
+        const connectMetamask = async () => {
+            if(window.ethereum !== "undefined") {
+                const accounts = await ethereum.request({method: "eth_requestAccounts"});
+                account = accounts[0];
+            }
+        }
+
+        const connectContract = async () => {
+            const ABI = [
+	{
+		"inputs": [],
+		"name": "claimCashback",
+		"outputs": [],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"inputs": [],
+		"name": "deposit",
+		"outputs": [],
+		"stateMutability": "payable",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "address payable",
+				"name": "_to",
+				"type": "address"
+			},
+			{
+				"internalType": "uint256",
+				"name": "_amount",
+				"type": "uint256"
+			}
+		],
+		"name": "withdraw",
+		"outputs": [],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "address",
+				"name": "",
+				"type": "address"
+			}
+		],
+		"name": "cashbackmoney",
+		"outputs": [
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [],
+		"name": "getAddress",
+		"outputs": [
+			{
+				"internalType": "address",
+				"name": "",
+				"type": "address"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [],
+		"name": "getBalance",
+		"outputs": [
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	}
+]
+          
+            ;
+            const Address = "0xED4839cbD573af721ee56FdD7788BF3212a9c8D9"; // Taking Address from Remix 
+            window.web3 = await new Web3(window.ethereum);
+            window.contract = await new window.web3.eth.Contract(ABI, Address);
+            document.getElementById("contractArea").innerHTML = "Connected to Contract"; // calling the elementID above
+            getContractAccount();
+        }
+
+        const getContractAccount = async () => {
+            const data = await window.contract.methods.getAddress().call();
+            document.getElementById("contractAccount").innerHTML = `Contract Account: ${data}`;
+            getBalanceApple();
+            depositContract();
+        }
+
+        const getBalanceApple = async () => { // const getBalanceApple is the HTML function & .contract.getBalance is the smart contract function
+            const data = await window.contract.methods.getBalance().call();
+            document.getElementById("balanceArea").innerHTML = `Contract Balance: ${data}`;
+        }
+
+        const depositContract = async () => {
+            const amount = document.getElementById("depositInput").value;
+            await window.contract.methods.deposit().send({from: account, value: amount});
+            getBalanceApple();
+        }
+
+        window.addEventListener('load', function() {
+            if (window.ethereum) {
+                connectMetamask();
+            }
+        });
+
+    </script>
+   
+   <%- include partials/footer.ejs %>
+
+</body>
+</html>

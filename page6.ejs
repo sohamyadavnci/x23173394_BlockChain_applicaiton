@@ -1,0 +1,130 @@
+<%- include partials/header.ejs %>
+
+<!DOCTYPE html>
+        <html>
+           <head>
+
+              <title>OSM and Leaflet</title>
+              <link rel = "stylesheet" href = "http://cdn.leafletjs.com/leaflet-0.7.3/leaflet.css"/>
+
+              <style>
+                #map{
+                  height: 400px;
+                  width: 800px;
+                  margin-top: 50px;
+                  border-radius: 2%;
+                  margin-left: 360px;
+                }
+
+                body{
+                  background-color: rgb(255, 255, 242);
+                }
+
+                h1{
+                  margin-top: 50px;
+                  text-align: center;
+                }
+
+                .card{
+                  margin-top: 20px;
+                  margin-bottom: 50px;
+                  width: 300px;
+                  margin: 0 15px;
+                }
+
+                .row{
+                  display: flex;
+                  flex-wrap: wrap;
+                  justify-content: center;
+                }
+
+                .contact-info { 
+                  text-align:  center;
+                  margin-bottom: 50px;
+                  margin-top: 20px;
+                }
+              </style>
+              
+           </head>
+           
+           <body>
+
+              <h1><b>FIND OUR STORES</b></h1>
+
+              <div id = "map"></div><script src = "http://cdn.leafletjs.com/leaflet-0.7.3/leaflet.js"></script>
+
+              <script>
+                 // Creating map options
+                 var mapOptions = {
+                    center: [53.369, -6.2656],
+                    zoom: 12
+                 }
+                 
+                 // Creating a map object
+                 var map = new L.map('map', mapOptions);
+                 
+                 // Creating a Layer object
+                 var layer = new L.TileLayer('http://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png');
+                 
+                 // Adding layer to the map
+                 map.addLayer(layer);
+
+
+                 var custicon = L.icon({
+                     iconUrl: '/images/redmark.png',
+                     iconSize:     [40, 40]
+                  });
+
+                  
+
+
+                 //add marker
+                 var location1 = L.marker([53.3498, -6.2691],  {icon: custicon}).addTo(map);
+
+                 var location2 = L.marker([53.4102, -6.2322], {icon: custicon}).addTo(map);
+
+
+                  //marker popups
+                  location1.bindPopup("<b>Address:</b><br>1-223 Parnell St, Rotunda, Dublin").openPopup();
+                  location2.bindPopup("<b>Address:</b><br>Turnapin Little, Co. Dublin").openPopup();
+
+              </script>
+
+                <h4 style="margin-top: 50px; text-align: center;">Address to the store</h4>
+                <div class="row">
+                    <div class="card" style="width: 18rem;">
+                      <img class="card-img-top" src="/images/address1.jpeg" alt="Card image cap">
+                      <div class="card-body">
+                        <p class="card-text">Address: <br>1-223 Parnell St, Rotunda, Dublin</p>
+                        <p class="card-text">Working hours: <br>Monday - Friday | 9am to 6pm</p>
+                      </div>
+                    </div>
+
+                    <div class="card" style="width: 18rem;">
+                      <img class="card-img-top" src="/images/address2.jpg" alt="Card image cap">
+                      <div class="card-body">
+                        <p class="card-text">Address: <br>Turnapin Little, Co. Dublin</p>
+                        <p class="card-text">Working hours: <br>Monday - Friday | 9am to 6pm</p>
+                      </div>
+                    </div>
+
+                </div>
+
+
+                <div class="contact-info">
+                  <h4>Contact US</h4>
+                  <p>gardents@gmail.com <br>(0)8921112211 <br>(0)8921112210</p>
+
+                </div>
+
+
+                <%- include partials/footer.ejs %>
+
+           </body>
+           
+        </html>
+
+
+
+
+        

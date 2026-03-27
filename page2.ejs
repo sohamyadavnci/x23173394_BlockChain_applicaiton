@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title><%= title %></title>
+
+    <link rel='stylesheet' href='/stylesheets/otherstyle.css' />
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css" integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous">
+    <script src="https://code.jquery.com/jquery-3.2.1.slim.min.js" integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js" integrity="sha384-ApNbgh9B+Y1QKtv3Rn7W3mgPxhU9K/ScQsAP7hUibX39j7fakFPskvXusvfa0b4Q" crossorigin="anonymous"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js" integrity="sha384-JZR6Spejh4U02d8jOt6vLEHfe/JQGiRRSQQxSfFWpi1MquVdAyjUar5+76PVCmYl" crossorigin="anonymous"></script>
+    
+    <style>
+      body{
+        background-color: lightgrey;
+      }
+      .carousel-inner img {
+      width: 100%;
+      height: auto;
+    }
+    #demo{
+      margin-top: 30px;
+      max-width: 80%;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .card{
+          border: 1px solid;
+          padding: 10px;
+          box-shadow: 2px 2px 6px #d5d5d5;
+          margin-bottom: 50px;
+        }
+
+      </style>
+
+
+  </head>
+
+  <body>    
+    <%- include partials/header.ejs %>
+
+    <h1 style="margin-left: 600px; margin-top:  15px;"><b>GARDENING PRODUCTS</b></h1>
+
+    <div id="demo" class="carousel slide" data-ride="carousel" style="box-shadow: 3px 3px 8px #d5d5d5;">
+      <ul class="carousel-indicators">
+        <li data-target="#demo" data-slide-to="0" class="active"></li>
+        <li data-target="#demo" data-slide-to="1"></li>
+        <li data-target="#demo" data-slide-to="2"></li>
+              <li data-target="#demo" data-slide-to="3"></li>
+                    <li data-target="#demo" data-slide-to="4"></li>
+      
+      </ul>
+      <div class="carousel-inner" >
+        <div class="carousel-item active">
+          <img src="/images/offer.png" alt="slide one">
+          <div class="carousel-caption">
+          </div>
+        </div>
+        <div class="carousel-item">
+          <img src="/images/magazine.jpg" alt="slide two">
+          <div class="carousel-caption">
+          </div>
+        </div>
+        <div class="carousel-item">
+          <img src="/images/event.png" alt="slide three">
+          <div class="carousel-caption">
+          </div>
+        </div>
+              <div class="carousel-item">
+          <img src="/images/newchange.png" alt="slide four">
+          <div class="carousel-caption">
+          </div>
+        </div>
+        </div>
+      </div>
+      <a class="carousel-control-prev" href="#demo" data-slide="prev">
+        <span class="carousel-control-prev-icon"></span>
+      </a>
+      <a class="carousel-control-next" href="#demo" data-slide="next">
+        <span class="carousel-control-next-icon"></span>
+      </a>
+      </div>
+
+
+      <div class="container">
+        <div class="row">
+          
+          <% products.forEach(product => { %>
+            <div class="col-4 mt-4">
+              <div class="card" style="background-color: rgb(234, 234, 234);">
+                <img class="card-img-top" src="<%= product.imageUrl %>" alt="Card image cap" height="250px">
+                <div class="card-body">
+                  <h5 class="card-title"><b><%= product.name %></b></h5>
+                  <p class="card-text" style="margin-top: 20px;"><%= product.desc %><br><b>Cost: <%= product.price %> €</b></p>
+                  <a href="/page2?productId=<%= product.id %>&productName=<%= product.name %>&productPrice=<%= product.price %>&productImg=<%= product.imageUrl %>&productdec=<%= product.desc %>" class="btn btn-primary" style="float: right;">Buy Now</a>
+                </div>
+              </div>
+            </div>
+          <% }); %>
+
+        </div>
+
+      </div>
+      
+
+ 
+    <%- include partials/footer.ejs %>
+  </body>
+
+
+</html>
+
+
+
+
+
+
+
+
+
+
+
+

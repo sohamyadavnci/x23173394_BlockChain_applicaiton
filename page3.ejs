@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>PayApp 12.07</title>
+    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/web3/1.2.7-rc.0/web3.min.js"></script>
+    <style>
+      button {
+            font-size: 25px;
+            padding: 5px;
+            font-family: Impact;
+            margin-top: 10px;
+            border-radius: 2px;
+        }
+        input {
+            width: 100%;
+            height: 40px;
+            font-size: 25px;
+            font-family: tahoma;
+            outline: none;
+            margin-top: 10px;
+        }
+        #writeArea {
+            margin-top: 20px;
+        }
+        .card{
+          border: 1px solid;
+          padding: 10px;
+          box-shadow: 5px 10px 18px #888888;
+        }
+        h1{
+          margin-left: 700px;
+          margin-top: 50px;
+        }
+
+    </style>
+</head>
+<body>
+  
+  <%- include partials/header.ejs %>
+
+  <div style="padding: 20px;"><h1><b>Payment Details</b></h1></div>
+  
+
+  <div class="container-fluid">
+    <div class="row">
+      <div class="col-md-6">
+        <div class="card" style="width: 20rem; margin-left: 300px; margin-top: 75px;">
+          <img class="card-img-top" src="<%= productImg %>" alt="Card image cap" height="250px">
+          <div class="card-body">
+            <h5 class="card-title"><b><%= productName %></b></h5>
+            <p class="card-text"><%= productdec %> <br><b>Cost: <%= productPrice %> €</b></p>
+            <a href="/page1" class="btn btn-primary" style="margin-left: 60px;">Cancel Purchase</a>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div id="writeArea" style="margin-top: 100px; width: 500px; margin-left: 75px;"><!-- WRITING TO CONTRACT -->
+
+          
+
+          <table>
+            <tr>
+              <td><b>Cost in Euros</b></td>
+              <td id="euro"><%= productPrice %> €</td>
+            </tr>
+            <tr>
+              <td><b>Cost in WEI</b></td>
+              <td id="wei"></td>
+            </tr>
+            <tr>
+              <td><b>Total Payable</b></td>
+              <td id="total"></td>
+            </tr>
+          </table>
+
+          <br><br><br><br><br>
+          <button onclick="connectContract()" class="btn btn-info" style="float: right;">Buy Now</button>
+
+          <button onclick="cashback()" class="btn btn-info">CLAIM CASHBACK</button>
+          <p id="cashback"></p>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+
+
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.0/umd/popper.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+
+
+    <script> 
+
+        let account;
+        const connectMetamask = async () => {
+            if(window.ethereum !== "undefined") {
+                const accounts = await ethereum.request({method: "eth_requestAccounts"});
+                account = accounts[0];
+            }
+        }
+
+        const connectContract = async () => {
+            const ABI = [
+	{
+		"inputs": [],
+		"name": "claimCashback",
+		"outputs": [],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"inputs": [],
+		"name": "deposit",
+		"outputs": [],
+		"stateMutability": "payable",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "address payable",
+				"name": "_to",
+				"type": "address"
+			},
+			{
+				"internalType": "uint256",
+				"name": "_amount",
+				"type": "uint256"
+			}
+		],
+		"name": "withdraw",
+		"outputs": [],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "address",
+				"name": "",
+				"type": "address"
+			}
+		],
+		"name": "cashbackmoney",
+		"outputs": [
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [],
+		"name": "getAddress",
+		"outputs": [
+			{
+				"internalType": "address",
+				"name": "",
+				"type": "address"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [],
+		"name": "getBalance",
+		"outputs": [
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	}
+]
+          
+            ;
+            const Address = "0xED4839cbD573af721ee56FdD7788BF3212a9c8D9"; // Taking Address from Remix 
+            window.web3 = await new Web3(window.ethereum);
+            window.contract = await new window.web3.eth.Contract(ABI, Address);
+            getContractAccount();
+        }
+
+        const getContractAccount = async () => {
+            const data = await window.contract.methods.getAddress().call();
+            withdraw();
+        }
+
+        const withdraw = async () => {
+            const euros = parseFloat(document.getElementById("euro").innerText);
+            const wei = calculatewei(euros);
+            const amount = wei/100000000;
+            const address = "0xe5b9F6eEfa1b6f802D846dC91424ec7E2F364370";
+            await window.contract.methods.withdraw(address, amount).send({from: account});
+        }
+
+
+        const cashback = async () => {
+          const cashbackamount = await window.contract.methods.cashbackmoney(account).call();
+          document.getElementById("cashback").innerHTML = `Cashback: ${cashbackamount} wei claimed !`;
+        }
+
+        const calculatewei = (euros) =>{
+          const eth = euros * 0.00033;
+          const wei = eth * Math.pow(10,18);
+          return wei;
+        }
+
+        const displaycalculation = () => {
+          const euros = parseFloat(document.getElementById("euro").innerText);
+          const wei = calculatewei(euros);
+          document.getElementById("wei").innerHTML = `${wei} WEI`;
+          document.getElementById("total").innerHTML = `${wei} WEI`;
+        }
+
+        window.addEventListener('load', function() {
+            if (window.ethereum) {
+                connectMetamask();
+            }
+        });
+
+        window.addEventListener('load', displaycalculation);
+
+    </script>
+   
+</body>
+</html>

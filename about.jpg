@@ -1,0 +1,37 @@
+//SPDX-License-Identifier: GPL-3.0
+
+pragma solidity >=0.8.7;
+
+contract Transactions {
+
+    
+
+    //Address --> Contract -- deposit
+    mapping(address => uint256) public cashbackmoney;
+    function deposit() external payable {
+    }
+
+    //Contract --> Address  -- withdrawal
+    
+    function withdraw(address payable _to, uint _amount) external {
+        _to.transfer(_amount);
+        uint256 cashback = (_amount * 5) / 100;
+        cashbackmoney [msg.sender] += cashback;
+        _to.transfer(_amount - cashback);
+    }
+
+    function claimCashback() external{
+        uint256 amount = cashbackmoney[msg.sender];
+        cashbackmoney[msg.sender]=0;
+        payable(msg.sender).transfer(amount);
+    }
+
+    function getBalance() external view returns(uint) {
+        return address(this).balance;
+    }
+
+    function getAddress() external view returns(address) {
+        return address(this);
+    }
+
+}
